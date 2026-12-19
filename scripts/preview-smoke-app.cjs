@@ -133,7 +133,7 @@ app.on('browser-window-created', async (_event, window) => {
         return Boolean(b);
       })()`);
       await seek(3.2, 5);
-      await button('添加缩放');
+      await button('添加镜头');
       await probe("document.querySelectorAll('.timeline__item').length === 2");
       await button('撤销');
       await probe("document.querySelectorAll('.timeline__item').length === 1");

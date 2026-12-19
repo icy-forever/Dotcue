@@ -21,7 +21,7 @@
  * The result is sorted by start, non-overlapping, within [0, duration], every segment is at least
  * MIN_ZOOM_SEGMENT_SECONDS long, and it passes `parseProject`'s zoom segment checks.
  *
- * `regenerateAutoZoom` ("重新生成自动缩放", Requirements 6.7, 6.8) replaces the auto segments of a
+ * `regenerateAutoZoom` ("重排自动镜头", Requirements 6.7, 6.8) replaces the auto segments of a
  * zoom track: manual segments are kept unchanged, fresh auto segments have the manual intervals
  * cut out of them, and pieces shorter than MIN_ZOOM_SEGMENT_SECONDS are dropped.
  */
@@ -124,7 +124,7 @@ export function generateAutoZoom(
 }
 
 /**
- * "重新生成自动缩放" (Requirements 6.7, 6.8, consistent with 6.9):
+ * "重排自动镜头" (Requirements 6.7, 6.8, consistent with 6.9):
  *   1. Every segment with origin 'manual' is kept with all its values and its id.
  *   2. Every other segment of `existing` is discarded; new auto segments come from
  *      `generateAutoZoom` (none when auto zoom is disabled).

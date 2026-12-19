@@ -306,9 +306,9 @@ export function TimelineEditor(p: TimelineProps) {
         </div>
       </div>
       <header className="timeline__commands">
-        <button type="button" onClick={makeZoom}>添加缩放</button>
-        <button type="button" onClick={regen}>重生成自动缩放</button>
-        <button type="button" onClick={split} disabled={!total}>在播放头分割视频</button>
+        <button type="button" onClick={makeZoom}>添加镜头</button>
+        <button type="button" onClick={regen}>重排自动镜头</button>
+        <button type="button" onClick={split} disabled={!total}>在此处切分</button>
         <button type="button" onClick={deleteSelected} disabled={selection.length === 0 && !speedId && (!currentClip || clips.length < 2)}>删除选中项</button>
         <TimelineZoom zoom={zoom} onChange={(factor) => {
           expectedScroll.current = null; setFollowing(true); setZoom(factor);
@@ -455,7 +455,7 @@ export function TimelineEditor(p: TimelineProps) {
     </section>
     {p.inspector && createPortal(<>
       <div hidden={p.tool !== 'camera'} className="studio-parameters">
-        {!chosen && <p className="studio-parameters__hint">在镜头轨选一段，或添加缩放。点画面定焦，拖动可重构图。</p>}
+        {!chosen && <p className="studio-parameters__hint">在镜头轨选一段，或添加镜头。点画面定焦，拖动可重构图。</p>}
       {currentClip && currentClip.start > 0 && <fieldset className="timeline__inspector">
         <legend>视频片段（源时间 {fmt(currentClip.start)} 至 {fmt(currentClip.end)}）</legend>
         <button type="button" onClick={() => {

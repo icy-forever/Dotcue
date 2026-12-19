@@ -193,7 +193,7 @@ export function ProjectPreview({ opened, onHome, nativeGuard, notices, privacy =
         </div>
         <div className="studio-header-actions">
           <span className="studio-save-state" data-error={Boolean(saveError)} role="status">
-            {saveError ? '未保存' : savePending || locked ? '写盘中…' : '已保存'}
+            {saveError ? '未保存' : savePending || locked ? '保存中…' : '已保存'}
           </span>
           <button type="button" onClick={() => step('undo')} disabled={locked || !history.canUndo} title="Ctrl+Z">撤销</button>
           <button type="button" onClick={() => step('redo')} disabled={locked || !history.canRedo} title="Ctrl+Shift+Z">重做</button>
@@ -534,7 +534,7 @@ function PreviewSurface({ project, sceneInputs, source, scene, utility, onUtilit
     <aside className="project-preview__inspector" id="studio-inspector" aria-label="属性" hidden={!panel}>
       <InspectorGrip size={panelWidth} onSize={setPanelWidth} />
       <header className="project-preview__inspector-heading">
-        <strong>{tool === 'pointer' ? '指针工作室' : toolTitle(tool)}</strong><button type="button" aria-label="收起属性" onClick={() => setPanel(false)}>收起</button>
+        <strong>{tool === 'pointer' ? '指针' : toolTitle(tool)}</strong><button type="button" aria-label="收起属性" onClick={() => setPanel(false)}>收起</button>
       </header>
       <div className="studio-inspector__body">
         <section className="project-preview__live-edit" aria-label="实时指针" hidden={tool !== 'pointer'}>

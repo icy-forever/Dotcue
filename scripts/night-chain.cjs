@@ -75,7 +75,7 @@ async function exerciseNightChain({contents,root,folder,screenshotRoot,ready,pre
   await ready('Math.abs(+document.querySelector("canvas[data-source-time]").dataset.sourceTime-.328)<.006');
 
   await step('.studio-rail button','镜头');
-  await step('.timeline__commands button','添加缩放');
+  await step('.timeline__commands button','添加镜头');
   await ready('!!document.querySelector(".timeline__item[data-origin=manual]")');
   await choose('fieldset.timeline__inspector select[aria-label="焦点"], fieldset.timeline__inspector label:nth-of-type(2) select',
     'HTMLSelectElement','fixed');
@@ -92,7 +92,7 @@ async function exerciseNightChain({contents,root,folder,screenshotRoot,ready,pre
   }
   await ready("document.querySelector('.project-preview__stage canvas').dataset.pick==='false'");
   await seek(.72);
-  await step('.timeline__commands button','在播放头分割视频');
+  await step('.timeline__commands button','在此处切分');
   await ready("document.querySelectorAll('.timeline__clip').length>=2");
 
   await step('.studio-rail button','指针');

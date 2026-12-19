@@ -241,7 +241,7 @@ export function CursorStudio({ style, disabled, editorRef, onPreview, onCommit }
   const current = style.cursor.style;
   return <section className="cursor-studio" aria-labelledby={titleId} data-live-look={Boolean(onPreview)}>
     <header className="cursor-studio__head">
-      <div><p>CURSOR STUDIO</p><h2 id={titleId}>指针工作室</h2></div>
+      <h2 id={titleId}>指针</h2>
       <button type="button" className="cursor-studio__visibility" role="switch" aria-label="显示指针" aria-checked={!style.cursor.hidden} disabled={disabled}
         onClick={() => commit({ cursor: { hidden: !style.cursor.hidden } })}><i className="studio-switch" aria-hidden="true" />{style.cursor.hidden ? '已隐藏' : '显示中'}</button>
     </header>
