@@ -97,12 +97,12 @@ app.on('browser-window-created', async (_event, window) => {
         await probe(`Boolean(${recover})`);
         await evalIn(`${recover}.click()`);
         await probe("document.querySelector('video')?.readyState >= 2 && document.body.innerText.includes('已恢复屏幕画面')", 10000);
-        await evalIn("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='返回首页').click()");
+        await evalIn("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='工程').click()");
         await probe("document.querySelector('.recent-projects__card')?.textContent.includes('合成断录')");
         await probe("document.querySelector('.recent-projects__card img')?.naturalWidth > 0");
         await evalIn("document.querySelector('.recent-projects__card').click()");
         await probe("document.querySelector('video')?.readyState >= 2");
-        await evalIn("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='返回首页').click()");
+        await evalIn("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='工程').click()");
         await probe("Boolean(document.querySelector('.home'))");
         console.log('CATALOG_E2E_PASS');
       }
@@ -325,7 +325,7 @@ app.on('browser-window-created', async (_event, window) => {
           'cancelled state must not be visible before cleanup finishes');
         console.log('EXPORT_E2E_PASS');
       }
-      await button('返回首页');
+      await button('工程');
       await probe(`!document.querySelector('video') && !!document.querySelector('.home')`);
       const saved = JSON.parse(await readFile(path.join(fixture, 'project.json'), 'utf8'));
       assert.equal(saved.zoomSegments.length, 2);

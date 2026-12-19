@@ -151,6 +151,7 @@ void app.whenReady().then(() => {
     entry: entryUrl, webPreferences: secureWebPreferences(PRELOAD_PATH), controls: recording,
   }) : undefined;
   const exporter = createExportService({
+    snapshot: (id) => projectStore.snapshot(id),
     entryUrl, webPrefs: () => secureWebPreferences(PRELOAD_PATH),
     project: async (id) => {
       const result = await projectStore.flush(id);

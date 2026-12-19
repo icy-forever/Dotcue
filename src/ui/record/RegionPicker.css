@@ -262,12 +262,12 @@ html[data-route='region-picker'] body {
 }
 
 .rp__button--primary {
-  background: var(--accent);
-  color: var(--fg-0);
+  background: var(--action);
+  color: var(--on-action);
 }
 
 .rp__button--primary:hover {
-  background: var(--accent-hover);
+  background: var(--action-hover);
 }
 
 @keyframes rp-rise {

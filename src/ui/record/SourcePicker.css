@@ -139,6 +139,7 @@
 
 /* Selected: 2px accent ring drawn as a shadow (no layout shift). */
 .sp-card[aria-pressed='true'] {
+  background: var(--accent-soft);
   box-shadow: 0 0 0 2px var(--accent);
 }
 
@@ -211,8 +212,8 @@
 }
 
 .sp-card__selected {
-  flex: none; color: var(--accent); background: var(--accent-soft);
-  padding: 1px 5px; border: 1px solid var(--accent-track);
+  flex: none; color: var(--fg-0); background: var(--accent-soft);
+  padding: 1px 5px; border: 1px solid var(--accent);
   border-radius: 4px; font-size: 10px;
 }
 .sp-card__meta {
@@ -337,15 +338,15 @@
   padding: 0 var(--s-4);
   border: 0;
   border-radius: var(--r-md);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 650;
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .sp-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--action-hover);
 }
 
 .sp-primary:disabled {

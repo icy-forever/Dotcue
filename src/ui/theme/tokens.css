@@ -21,10 +21,9 @@
 
   /* Accent and status */
   --accent: #ff6838;
-  --accent-hover: #ff855d;
-  --on-accent: #24140d;
+  --control-fill: var(--fg-1);
+  --control-track: var(--bg-3);
   --accent-soft: #462b22;
-  --accent-track: #77503d;
   --rec: #ff5241;
   --ok: #bcd7a8;
   --warn: #ffcb77;

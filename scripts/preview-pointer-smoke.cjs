@@ -427,7 +427,7 @@ app.on('browser-window-created', (_event, win) => {
         failSave=true;
         await dbl();await precise(3.625);
         await watch("document.body.textContent.includes('合成写入失败')");
-        await click('重试保存');
+        await click('保存失败，点此重试');
         let paddingAccepted = false;
         if (probeRetry) {
           // Reproduce a slow retry. A locked field is fine. An accepted edit must round-trip.
@@ -452,7 +452,7 @@ app.on('browser-window-created', (_event, win) => {
         assert.equal(savedSizes.at(-1),3.625);
         const shortEdge = () => e("Math.min(document.querySelector('.project-preview__stage canvas').width,document.querySelector('.project-preview__stage canvas').height)");
         const reopen = async () => {
-          await click('返回首页');
+          await click('工程');
           await watch(`Boolean(${button('打开工程')})`);
           await click('打开工程');
           await watch(`Boolean(${get(input)})`);
@@ -525,30 +525,30 @@ app.on('browser-window-created', (_event, win) => {
               await sleep(2900); // Longer than the 2 s autosave debounce.
               assert.equal(out(), 3.625);
               await e("document.querySelector('.export-panel').open=true");
-              await watch(`Boolean(${button('重试保存')})`);
+              await watch(`Boolean(${button('保存失败，点此重试')})`);
               await click('保存导出…');
-              await watch(`!${button('返回首页')}.disabled`);
+              await watch(`!${button('工程')}.disabled`);
               await e(`(()=>{ const field=document.querySelector('[aria-label="导出格式"]');
                 Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(field,'gif');
                 field.dispatchEvent(new Event('change',{bubbles:true})); })()`);
               await click('保存导出…');
-              await watch(`!${button('返回首页')}.disabled`);
+              await watch(`!${button('工程')}.disabled`);
               await e(`(()=>{ const field=document.querySelector('[aria-label="导出格式"]');
                 Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(field,'mp4');
                 field.dispatchEvent(new Event('change',{bubbles:true})); })()`);
-              await click('返回首页');
+              await click('工程');
               await watch("document.body.textContent.includes('未关闭工程')");
-              await click('重试保存');
-              await watch(`!${button('重试保存')}.disabled`);
+              await click('保存失败，点此重试');
+              await watch(`!${button('保存失败，点此重试')}.disabled`);
               assert.equal(await e("document.querySelector('.project-preview__interaction').inert"),false);
-              const retry = await e(`Boolean(${button('重试保存')})`);
+              const retry = await e(`Boolean(${button('保存失败，点此重试')})`);
               assert.deepEqual({ dialogsWhileBlocked, retry }, { dialogsWhileBlocked: 0, retry: true },
                 'Failed disk writes must offer retry and prevent the export dialog');
             } finally {
               diskBlocked = false;
               await fs.rmdir(tmp);
             }
-            await click('重试保存');
+            await click('保存失败，点此重试');
             await waitDisk(3.725);
             await e(`${get(input)}.focus()`);
             await key('z',{modifiers:2});

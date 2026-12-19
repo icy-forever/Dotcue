@@ -12,13 +12,17 @@ const Options = z.discriminatedUnion('format', [
 const Start = z.tuple([z.uuid(), Options]);
 const Result = z.tuple([z.boolean()]);
 const Frame = z.tuple([z.number().int().nonnegative(), z.instanceof(Uint8Array).refine((view) => view.byteLength <= 96 * 1024 * 1024)]);
-type Channel = 'export:start' | 'export:status' | 'export:cancel' | 'export:openResult' | 'export:workerInit' | 'export:workerFrame' | 'export:workerDone';
+type Channel = 'export:estimate' | 'export:start' | 'export:status' | 'export:cancel' | 'export:openResult' | 'export:workerInit' | 'export:workerFrame' | 'export:workerDone';
 
 export function createExportHandlers(service: ExportService, fromEditor: (e: IpcMainInvokeEvent) => boolean): Pick<InvokeHandlerMap<IpcMainInvokeEvent>, Channel> {
   function editor(event: IpcMainInvokeEvent): void {
     if (!fromEditor(event)) throw new Error('Only an editor can control offline export');
   }
   return {
+    'export:estimate': {
+      parseArgs: (args) => Start.parse(args),
+      handle: (event, id, options) => { editor(event); return service.estimate(id, options); },
+    },
     'export:start': {
       parseArgs: (args) => Start.parse(args),
       handle: (event, id, options) => { editor(event); return service.start(event.sender, id, options); },

@@ -3,6 +3,13 @@ import type { TimeMapper } from '../../domain/timeMapper';
 export type ManualMark = { readonly id: string; readonly t: number; readonly label: string };
 export type VisibleMark = ManualMark & { readonly output: number };
 
+/** Old recordings give unnamed markers a padded name. Do not present the ordinal twice. */
+export function markerLabel(mark: ManualMark, ordinal: number): string {
+  const label = mark.label.trim();
+  return !label || label === '标记 ' + String(ordinal).padStart(2, '0') || label === '标记 ' + ordinal
+    ? `标记 ${ordinal}` : `${ordinal} ${label}`;
+}
+
 /** Stored marks are immutable source-time positions. Cutting hides them without destroying them. */
 export function visibleMarks(marks: readonly ManualMark[], time: TimeMapper): VisibleMark[] {
   return marks.flatMap((mark) => {

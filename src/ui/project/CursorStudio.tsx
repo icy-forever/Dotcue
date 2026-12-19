@@ -6,12 +6,14 @@ import { applyPointerStylePatch, DEFAULT_HOTSPOT, pointerPresetPatch, resolveCur
 import type { PresetList, PresetResult } from '../../shared/presets';
 import { POINTER_PATHS } from '../../render/pointerGlyph';
 import { EditableNumber, type NumberEditorHandle } from '../controls/EditableNumber';
+import { ToolIcon } from './ToolIcon';
 import { CursorTrial } from './CursorTrial';
 import './CursorStudio.css';
 
 interface CursorStudioProps {
   readonly style: Style;
   readonly disabled?: boolean;
+  readonly onCollapse?: () => void;
   readonly editorRef?: Ref<NumberEditorHandle>;
   readonly onPreview?: (draft: PointerStylePatch | undefined) => void;
   readonly onCommit: (patch: PointerStylePatch) => void;
@@ -201,8 +203,10 @@ function CursorPresets({ style, disabled, commit }: Pick<Common, 'style' | 'disa
 }
 
 /** Official pointer inspector, using the same number gesture and WebGL pass as the editor. */
-export function CursorStudio({ style, disabled, editorRef, onPreview, onCommit }: CursorStudioProps) {
+export function CursorStudio({ style, disabled, onCollapse, editorRef, onPreview, onCommit }: CursorStudioProps) {
   const titleId = useId();
+  const [trialOpen, setTrialOpen] = useState(false);
+  const custom = useRef<HTMLDetailsElement>(null);
   const settings = useRef(new Map<string, NumberEditorHandle>());
   const draftKey = useRef<string | undefined>(undefined);
   const active = useRef({ onPreview, onCommit, disabled }); active.current = { onPreview, onCommit, disabled };
@@ -244,18 +248,40 @@ export function CursorStudio({ style, disabled, editorRef, onPreview, onCommit }
       <h2 id={titleId}>指针</h2>
       <button type="button" className="cursor-studio__visibility" role="switch" aria-label="显示指针" aria-checked={!style.cursor.hidden} disabled={disabled}
         onClick={() => commit({ cursor: { hidden: !style.cursor.hidden } })}><i className="studio-switch" aria-hidden="true" />{style.cursor.hidden ? '已隐藏' : '显示中'}</button>
+      {onCollapse && <button type="button" className="cursor-studio__collapse" onClick={onCollapse} aria-label="收起属性" title="收起属性">
+        <ToolIcon name="collapse" /></button>}
     </header>
-    <CursorTrial style={appearance} />
+    <div className="cursor-studio__caption">外形</div>
     <div className="cursor-studio__skins" role="group" aria-label="指针皮肤">
       {SKINS.map(({ id, label, note }) => <button type="button" key={id} aria-pressed={id === current} title={note}
         disabled={disabled} onClick={() => { cancel(); commit({ cursor: { style: id } }); }}>
         <SkinGlyph skin={id} style={appearance} /><span>{label}</span></button>)}
     </div>
-    <p className="cursor-studio__note" title="文本、手形、等待、缩放用内置图形，不读取系统主题。">
-      {current in LEGACY ? SKIN_NAMES[chosen] : '内置形状 · 不读取系统主题'}
-    </p>
+    {current in LEGACY && <p className="cursor-studio__note">{SKIN_NAMES[chosen]}</p>}
     <Numeric {...common} setting={N.size} />
-    <details className="cursor-studio__reveal">
+    <div className="cursor-studio__inks" role="group" aria-label="指针颜色">
+      <span>颜色</span>
+      {['#F5F3EB', '#191510', '#FF6838', '#79BDD1', '#C5D797'].map((ink) =>
+        <button key={ink} type="button" disabled={disabled} title={ink} aria-label={`填充色 ${ink}`}
+          aria-pressed={resolveCursorAppearance(appearance.cursor, 'arrow').fill.toUpperCase() === ink}
+          style={{ backgroundColor: ink }} onClick={() => { cancel(); commit({ cursor: { fill: ink } }); }} />)}
+      <button type="button" title="自定义颜色" aria-label="自定义颜色" className="cursor-studio__custom" disabled={disabled}
+        onClick={() => {
+          if (!custom.current) return;
+          custom.current.open = true;
+          custom.current.querySelector('input')?.focus();
+        }} />
+    </div>
+    <Numeric {...common} setting={N.smoothing} />
+    <div className="cursor-studio__effect-row">
+      <span>点击效果</span>
+      <div className="cursor-studio__effects" role="group" aria-label="点击效果">
+        {([['none', '无效果'], ['ripple', '波纹'], ['solid', '实心']] as const).map(([id, title]) =>
+          <button type="button" key={id} aria-pressed={style.clickEffect.style === id} disabled={disabled}
+            onClick={() => commit({ clickEffect: { style: id } })}>{title}</button>)}
+      </div>
+    </div>
+    <details className="cursor-studio__reveal" ref={custom}>
       <summary>颜色、热点与旧版皮肤</summary>
       <details className="cursor-studio__legacy-list"><summary>旧版皮肤</summary>
       <div className="cursor-studio__legacy" role="group" aria-label="旧版指针皮肤">
@@ -270,7 +296,6 @@ export function CursorStudio({ style, disabled, editorRef, onPreview, onCommit }
     </details>
     <details className="cursor-studio__reveal">
       <summary>移动与点击反馈</summary>
-      <Numeric {...common} setting={N.smoothing} />
       <small>平滑、闲置时长先在试用区预览；确认后重算正式轨迹或淡出曲线。</small>
       <div className="cursor-studio__flags">
         <label><input type="checkbox" checked={style.cursor.tilt.enabled} disabled={disabled}
@@ -283,16 +308,15 @@ export function CursorStudio({ style, disabled, editorRef, onPreview, onCommit }
       <label className="cursor-studio__idle"><input type="checkbox" checked={style.cursor.idleHide.enabled} disabled={disabled}
         onChange={(e) => commit({ cursor: { idleHide: { ...style.cursor.idleHide, enabled: e.currentTarget.checked } } })} />闲置自动隐藏</label>
       {style.cursor.idleHide.enabled && <Numeric {...common} setting={N.idle} />}
-      <div className="cursor-studio__effects" role="group" aria-label="点击效果">
-        {([['none', '无效果'], ['ripple', '波纹'], ['solid', '实心']] as const).map(([id, title]) =>
-          <button type="button" key={id} aria-pressed={style.clickEffect.style === id} disabled={disabled}
-            onClick={() => commit({ clickEffect: { style: id } })}>{title}</button>)}
-      </div>
       {style.clickEffect.style !== 'none' && <>
         <Numeric {...common} setting={N.duration} />
         <ColorField {...common} field="leftColor" /><ColorField {...common} field="rightColor" />
       </>}
     </details>
     <CursorPresets style={style} disabled={disabled} commit={commit} />
+    <details className="cursor-studio__reveal cursor-studio__try" onToggle={(e) => setTrialOpen(e.currentTarget.open)}>
+      <summary>手感试用</summary>
+      {trialOpen && <CursorTrial style={appearance} />}
+    </details>
   </section>;
 }

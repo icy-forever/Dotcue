@@ -8,6 +8,7 @@ const fixture = process.env.FOCUSCAST_WORKBENCH_FIXTURE;
 if (!fixture) throw new Error('This harness requires synthetic assets');
 const output = process.env.FOCUSCAST_WORKBENCH_SCREENSHOTS;
 const displayTitle = 'Dotcue · 落点';
+const partialCapture = process.env.FOCUSCAST_WORKBENCH_SCALE === '1.5';
 const startAppName = app.getName();
 let overlayPhase = 'recording';
 
@@ -31,7 +32,7 @@ ipcMain.handle = (channel, handler) => {
     }))));
   }
   if (channel === 'capture:getCapabilities') {
-    return original(channel, () => ({ ffmpegVersion: '9.0', ffmpegPath: 'synthetic-only', gfxcapture: true, ddagrab: true, uiohook: true }));
+    return original(channel, () => ({ ffmpegVersion: '9.0', ffmpegPath: 'synthetic-only', gfxcapture: true, ddagrab: true, uiohook: !partialCapture }));
   }
   return original(channel, handler);
 };
@@ -92,6 +93,8 @@ app.once('browser-window-created', (_event, window) => {
       await waitUntil(`Math.abs(Number(document.querySelector('canvas')?.dataset.sourceTime)-${time})<.02`);
     };
     try {
+      await waitUntil("['ok','warn'].includes(document.querySelector('.home__caps')?.dataset.tone)");
+      assert.equal(await evaluate("document.querySelector('.home__diagnostics').open"),partialCapture);
       const compactRecorder = await waitUntil("document.querySelector('[data-recorder-dock]') ? 'new' : document.querySelector('.sp') ? 'old' : ''") === 'new';
       if (compactRecorder) await evaluate("Array.from(document.querySelectorAll('.rec-dock__sources button')).find(b=>b.textContent.trim()==='显示器').click()");
       await waitUntil("document.querySelectorAll('.sp-card img').length === 2 && document.querySelectorAll('.sp-card img')[0].naturalWidth > 0");
@@ -207,6 +210,45 @@ app.once('browser-window-created', (_event, window) => {
       await snapshot('03-editor-dark');
       const dark = await frameProof();
       assert.notEqual(light.digest, dark.digest, 'light and dark scenes should not render identical pixels');
+      await evaluate("[...document.querySelectorAll('.studio-rail button')].find(b=>b.textContent.trim()==='指针').click()");
+      await waitUntil("document.querySelector('.cursor-studio__head')?.getClientRects().length>0");
+      assert.equal(await evaluate("!!document.querySelector('.cursor-studio__trial')"),false);
+      await waitUntil("document.querySelector('.timeline__audio path')?.getAttribute('d')?.length>30");
+      await evaluate("document.querySelectorAll('.timeline__shot')[1].click()");
+      await choose(5.2);
+      await evaluate("document.activeElement.blur()");
+      for (const [w,h] of [[1440,900],[1280,720]]) {
+        window.setContentSize(w,h);
+        await waitUntil(`innerWidth===${w} && innerHeight===${h}`);
+        await delay(260);
+        await snapshot(`workbench-${w}x${h}`);
+        const overflow = await evaluate(`['.project-preview','.studio-inspector__body','.timeline__commands','.timeline__scroll','.cursor-studio__inks','.cursor-studio__effects','.project-preview__top']
+          .filter(s=>{const el=document.querySelector(s);return el.scrollWidth>el.clientWidth+1})`);
+        assert.deepEqual(overflow,[]);
+        assert.equal(await evaluate(`document.querySelector('.timeline__audio svg').getBoundingClientRect().bottom <=
+          document.querySelector('.timeline__scroll').getBoundingClientRect().bottom`),true,'waveform is visible');
+        assert.equal(await evaluate("document.querySelector('.timeline__mark[aria-expanded]').textContent.trim()"),'×3 ▾');
+        assert.equal((await geometry()).editorPageScroll,0);
+      }
+      await evaluate("document.querySelector('.studio-header-export').click()");
+      await waitUntil("document.querySelector('.export-panel__estimate')?.textContent.includes(' MB')");
+      const mp4 = await evaluate("document.querySelector('.export-panel__estimate').textContent");
+      await evaluate("(()=>{const f=document.querySelector('[aria-label=导出格式]');f.value='gif';f.dispatchEvent(new Event('change',{bubbles:true}))})()");
+      await waitUntil(`!!document.querySelector('.export-panel__estimate') && document.querySelector('.export-panel__estimate').textContent!==${JSON.stringify(mp4)}`);
+      await snapshot('export-gif');
+      await evaluate("document.querySelector('.studio-header-export').click()");
+      await evaluate("document.querySelector('.cursor-studio__try summary').click()");
+      await waitUntil("!!document.querySelector('.cursor-studio__trial')");
+      await evaluate("document.querySelector('.cursor-studio__try summary').click()");
+      await waitUntil("!document.querySelector('.cursor-studio__trial')");
+      await evaluate("document.querySelector('.cursor-studio__custom').click()");
+      await waitUntil("document.activeElement?.matches('.cursor-studio__color input')");
+      await evaluate("document.querySelector('.cursor-studio__reveal').open=false");
+      await evaluate("document.querySelector('.cursor-studio__inks button[title=\"#FF6838\"]').click()");
+      await waitUntil("document.querySelector('.cursor-studio__inks button[title=\"#FF6838\"]').getAttribute('aria-pressed')==='true'");
+      await evaluate("document.querySelector('.studio-header-actions button').click()");
+      await waitUntil("document.querySelector('.cursor-studio__inks button[title=\"#FF6838\"]').getAttribute('aria-pressed')==='false'");
+      window.setContentSize(1440,900);
       await choose(10);
       await snapshot('05-editor-plain');
       window.setContentSize(960,600);

@@ -72,6 +72,7 @@ function registerVersionHandler(transport: ReturnType<typeof createTransport>) {
       'preset:mutate': { parseArgs: notUsedHere, handle: notUsedHere },
       'preset:import': { parseArgs: noArgs, handle: notUsedHere },
       'preset:export': { parseArgs: notUsedHere, handle: notUsedHere },
+      'export:estimate': { parseArgs: notUsedHere, handle: notUsedHere },
       'export:start': { parseArgs: notUsedHere, handle: notUsedHere },
       'export:status': { parseArgs: noArgs, handle: notUsedHere },
       'export:cancel': { parseArgs: noArgs, handle: notUsedHere },

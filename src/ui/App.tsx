@@ -156,7 +156,7 @@ export function App() {
 
         {!recording && <RecentProjects onOpened={(project, notice) => { setRecordNotices(notice ? [notice] : []); setOpened(project); }} />}
         <footer className="home__footer">
-          <details className="home__diagnostics">
+          <details className="home__diagnostics" open={capabilities.tone === 'warn'}>
             <summary>采集诊断</summary>
             <p className="home__caps" data-tone={capabilities.tone} title={capabilities.detail} role="status">
               <span className="home__caps-dot" aria-hidden="true" /><span>{capabilities.label}</span>

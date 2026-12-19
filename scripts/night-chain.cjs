@@ -66,15 +66,23 @@ async function exerciseNightChain({contents,root,folder,screenshotRoot,ready,pre
   await step('.timeline__mark[aria-expanded]');
   await ready("!!document.querySelector('.timeline__mark-chooser')");
   const dense=await evaluate("[...document.querySelectorAll('.timeline__mark-chooser button')].map(b=>b.textContent.trim())");
-  assert.deepEqual(dense.slice(0,3).map(s=>s.split(' · ')[0]), saved.manualMarkers.slice(2).map(mark=>mark.label));
+  assert.deepEqual(dense.slice(0,3).map(s=>s.split(' · ')[0]), saved.manualMarkers.slice(2).map((_,i)=>"标记 "+(i+3)));
   await screenshot(contents,'night-dense-markers');
   await step('.timeline__mark-chooser button',dense[1]);
   await ready('Math.abs(+document.querySelector("canvas[data-source-time]").dataset.sourceTime-8.584)<.006');
   assert.equal(await evaluate("document.querySelector('.studio-rail [aria-pressed=true]').textContent.trim()"),'指针');
-  await step('.timeline__mark[aria-label^='+JSON.stringify(saved.manualMarkers[0].label)+']');
+  await step('.timeline__mark[aria-label^='+JSON.stringify("标记 1")+']');
   await ready('Math.abs(+document.querySelector("canvas[data-source-time]").dataset.sourceTime-.328)<.006');
 
   await step('.studio-rail button','镜头');
+  // The overlay test injects a real timeline click at the first marker. Remove its automatic
+  // shot through the editor before testing the same interval with a manual shot.
+  if (saved.zoomSegments.some(s => s.origin === 'auto' && s.start <= .328 && s.end > .328)) {
+    await step('.timeline__item[data-origin=auto] .timeline__shot');
+    await ready('!!document.querySelector(".timeline__item[data-origin=auto][data-selected=true]")');
+    await step('.timeline__commands button','删除选中项');
+    await ready('!document.querySelector(".timeline__item[data-origin=auto]")');
+  }
   await step('.timeline__commands button','添加镜头');
   await ready('!!document.querySelector(".timeline__item[data-origin=manual]")');
   await choose('fieldset.timeline__inspector select[aria-label="焦点"], fieldset.timeline__inspector label:nth-of-type(2) select',
@@ -133,7 +141,7 @@ async function exerciseNightChain({contents,root,folder,screenshotRoot,ready,pre
     layout.at(-1).fullscreenMode=windowFill?'window-fill':'native-api';
   }
   await screenshot(contents,'night-pointer-workbench');
-  await step('.studio-header-actions button','返回首页');
+  await step('.studio-home','工程');
   await ready("!!document.querySelector('[data-recorder-dock]')");
   const committed=await disk();
   assert.ok(committed.style.cursor.size>defaultSize && committed.style.cursor.style==='dart');
@@ -156,7 +164,7 @@ async function exerciseNightChain({contents,root,folder,screenshotRoot,ready,pre
   await step('.timeline__commands button','修剪');
   await step('.timeline__range-tools button','修剪结尾');
   await ready("Math.abs(+document.querySelector('.project-preview__seek input').max-3.279)<.006");
-  const edgeSelector='.timeline__mark[aria-label^='+JSON.stringify(saved.manualMarkers[1].label)+']';
+  const edgeSelector='.timeline__mark[aria-label^='+JSON.stringify("标记 2")+']';
   await step(edgeSelector);
   await ready('Math.abs(+document.querySelector("canvas[data-source-time]").dataset.sourceTime-3.035)<.006');
   const anchorError = await evaluate(`(() => {

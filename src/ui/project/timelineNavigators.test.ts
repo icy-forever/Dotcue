@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createTimeMapper } from '../../domain/timeMapper';
-import { followScroll, groupMarks, visibleMarks } from './timelineNavigators';
+import { followScroll, groupMarks, markerLabel, visibleMarks } from './timelineNavigators';
 
 describe('Studio timeline navigation', () => {
   it('hides cut marks without changing the source anchor and maps speed changes', () => {
@@ -11,6 +11,13 @@ describe('Studio timeline navigation', () => {
     expect(filtered[0]?.t).toBe(3.035);
     expect(filtered[0]?.output).toBeCloseTo(1.835,5);
     expect(visibleMarks(marks,createTimeMapper(3.279,[],[])).map(p=>p.output)).toEqual([1,3.035]);
+  });
+
+  it('numbers unnamed markers once and keeps descriptive names', () => {
+    for (const label of ['', '  ', '标记 02', '标记 2']) {
+      expect(markerLabel({ id:'a', t:1, label }, 2)).toBe('标记 2');
+    }
+    expect(markerLabel({ id:'a', t:1, label:'演示' }, 2)).toBe('2 演示');
   });
 
   it('groups three close marks without collapsing any of the three choices', () => {

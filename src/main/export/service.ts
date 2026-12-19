@@ -21,6 +21,7 @@ interface ExportDeps {
   readonly entryUrl: string;
   readonly webPrefs: () => WebPreferences;
   /** Persist the last accepted snapshot before showing native file selection. */
+  readonly snapshot: (id: string) => ProjectModel | undefined;
   readonly project: (id: string) => Promise<ProjectModel | undefined>;
   readonly resolveMedia: ResolveMedia;
   readonly ffmpegPath: () => Promise<string>;
@@ -243,6 +244,11 @@ export function createExportService(deps: ExportDeps) {
   return {
     owns,
     status: () => state,
+    estimate(projectId: string, options: ExportOptions): number | null {
+      const snapshot = deps.snapshot(projectId);
+      if (!snapshot) return null;
+      return estimateExportBytes(options, planExport(snapshot, options)).file;
+    },
 
     async start(sender: WebContents, projectId: string, options: ExportOptions): Promise<ExportStatus> {
       if (job || choosing) return state;

@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ExportOptions, ExportStatus } from '../../shared/export';
 
 type MP4 = Extract<ExportOptions, { format: 'mp4' }>;
 type GIF = Extract<ExportOptions, { format: 'gif' }>;
 
-export function ExportPanel({ duration, runExport, expanded }: { readonly expanded?: boolean; readonly duration: number; readonly runExport: (choice: ExportOptions) => Promise<ExportStatus | null> }) {
+export function ExportPanel({ duration, runExport, expanded, projectId }: { readonly projectId: string | undefined; readonly expanded?: boolean; readonly duration: number; readonly runExport: (choice: ExportOptions) => Promise<ExportStatus | null> }) {
   const [format, setFormat] = useState<'mp4' | 'gif'>('mp4');
   const [resolution, setResolution] = useState<MP4['shortEdge']>(1080);
   const [fps, setFps] = useState<MP4['fps']>(30);
@@ -29,13 +29,26 @@ export function ExportPanel({ duration, runExport, expanded }: { readonly expand
     return () => { active = false; window.clearInterval(timer); };
   }, [busy]);
 
+  const choice = useMemo<ExportOptions>(() => format === 'mp4'
+    ? { format, shortEdge: resolution, fps, quality, muteSpeed }
+    : { format, width: Math.max(320, Math.min(1920, Math.round(width))), fps: gifFps },
+  [format, resolution, fps, quality, muteSpeed, width, gifFps]);
+  const [bytes, setBytes] = useState<number | null>(null);
+  useEffect(() => {
+    setBytes(null);
+    if (!expanded || !projectId || duration <= 0) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void window.api.invoke('export:estimate', projectId, choice)
+        .then((size) => { if (active) setBytes(size); }, () => { if (active) setBytes(null); });
+    }, 100);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [expanded, projectId, choice, duration]);
+
   async function start(): Promise<void> {
     setChoosing(true);
     setIssue('');
     try {
-      const choice: ExportOptions = format === 'mp4'
-        ? { format, shortEdge: resolution, fps, quality, muteSpeed }
-        : { format, width: Math.max(320, Math.min(1920, Math.round(width))), fps: gifFps };
       const result = await runExport(choice);
       if (result === null) { setIssue('有编辑尚未保存，请重试保存后导出。'); return; }
       setStatus(result);
@@ -69,10 +82,11 @@ export function ExportPanel({ duration, runExport, expanded }: { readonly expand
       </>}
     </div>
     <div className="export-panel__actions">
+      {bytes !== null && <output className="export-panel__estimate">预计 {(bytes / 1_000_000).toFixed(1)} MB</output>}
       <button className="export-panel__save" type="button" onClick={() => void start()} disabled={busy || choosing || duration <= 0}>{choosing ? '准备中…' : '保存导出…'}</button>
       {busy && <button type="button" onClick={() => void window.api.invoke('export:cancel').then(setStatus)}>取消导出</button>}
     </div>
-    {format === 'gif' && width * width * 0.16 * gifFps * duration > 50_000_000 &&
+    {format === 'gif' && bytes !== null && bytes > 50_000_000 &&
       <p className="timeline__notice">GIF 可能超过 50 MB；优先降低宽度、帧率或缩短成片。</p>}
     {busy && <div className="timeline__actions" role="status">
       <progress max={1} value={status.progress} /><span>{Math.round(status.progress * 100)}%</span>

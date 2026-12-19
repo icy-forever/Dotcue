@@ -94,6 +94,7 @@ export interface InvokeContract {
   /** Opens the Windows microphone or camera privacy page (Requirement 27.5). */
   'av:openPrivacySettings': { args: [kind: PrivacySettingsKind]; result: void };
   /** Hidden recorder window only: long-polls the next command from the main process. */
+  'export:estimate': { args: [projectId: string, options: ExportOptions]; result: number | null };
   'export:start': { args: [projectId: string, options: ExportOptions]; result: ExportStatus };
   'export:status': { args: []; result: ExportStatus };
   'export:cancel': { args: []; result: ExportStatus };
@@ -148,6 +149,7 @@ export const INVOKE_CHANNELS = Object.freeze({
   'project:finishOpen': true,
   'project:cancelOpen': true,
   'av:openPrivacySettings': true,
+  'export:estimate': true,
   'export:start': true,
   'export:status': true,
   'export:cancel': true,

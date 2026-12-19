@@ -14,9 +14,10 @@ import type { PreviewInputEvent, TrackWaveform } from '../../shared/preview';
 import { StyleControls } from './StyleControls';
 import { VideoStrip } from './VideoStrip';
 import type { StudioTool } from './studioTools';
-import { followScroll, groupMarks, visibleMarks } from './timelineNavigators';
+import { followScroll, groupMarks, markerLabel, visibleMarks } from './timelineNavigators';
 import { ClockMarker } from './ClockMarker';
 import { useEditorTime, type EditorClock } from './editorClock';
+import { ToolIcon } from './ToolIcon';
 import { StudioGlyph, TimelineZoom } from './TimelineZoom';
 import './TimelineEditor.css';
 
@@ -103,6 +104,8 @@ export function TimelineEditor(p: TimelineProps) {
   const [openedMarks, setOpenedMarks] = useState<string>();
   const markers = p.project.manualMarkers;
   const timelineMarks = useMemo(() => visibleMarks(markers ?? [], p.time), [markers, p.time]);
+  // Source order is stable even when a cut temporarily hides an earlier marker.
+  const labels = useMemo(() => new Map(markers?.map((mark, i) => [mark.id, markerLabel(mark, i + 1)])), [markers]);
   const groups = useMemo(() => groupMarks(timelineMarks,total,axisWidth),[timelineMarks,total,axisWidth]);
   const openedGroup = groups.find((group) => group[0]?.id === openedMarks);
   useLayoutEffect(() => {
@@ -306,10 +309,10 @@ export function TimelineEditor(p: TimelineProps) {
         </div>
       </div>
       <header className="timeline__commands">
-        <button type="button" onClick={makeZoom}>添加镜头</button>
-        <button type="button" onClick={regen}>重排自动镜头</button>
-        <button type="button" onClick={split} disabled={!total}>在此处切分</button>
-        <button type="button" onClick={deleteSelected} disabled={selection.length === 0 && !speedId && (!currentClip || clips.length < 2)}>删除选中项</button>
+        <button type="button" onClick={makeZoom} title="添加镜头"><ToolIcon name="camera" />添加镜头</button>
+        <button type="button" onClick={regen} title="重排自动镜头"><ToolIcon name="reset" />重排自动镜头</button>
+        <button type="button" onClick={split} title="在此处切分 (S)" disabled={!total}><ToolIcon name="split" />在此处切分</button>
+        <button type="button" onClick={deleteSelected} title="删除选中项 (Delete)" disabled={selection.length === 0 && !speedId && (!currentClip || clips.length < 2)}><ToolIcon name="trash" />删除选中项</button>
         <TimelineZoom zoom={zoom} onChange={(factor) => {
           expectedScroll.current = null; setFollowing(true); setZoom(factor);
         }} />
@@ -320,7 +323,7 @@ export function TimelineEditor(p: TimelineProps) {
         <button className="timeline__range-toggle" type="button" aria-expanded={rangeOpen} onClick={(e) => {
           const sheet=e.currentTarget.closest('section')?.querySelector('details.timeline__range-sheet');
           if(sheet instanceof HTMLDetailsElement) sheet.open=!sheet.open;
-        }}><StudioGlyph name="scissors" />修剪<StudioGlyph name="chevron" /></button>
+        }}><ToolIcon name="trim" />修剪<StudioGlyph name="chevron" /></button>
       </header>
       <div className="timeline__scroll" ref={viewport} data-following={following} onScroll={(e) => {
         const pos = e.currentTarget.scrollLeft;
@@ -406,16 +409,16 @@ export function TimelineEditor(p: TimelineProps) {
               data-edge={anchor.output > total * .82 ? 'right' : 'left'}
               aria-expanded={group.length > 1 ? openedMarks === anchor.id : undefined}
               aria-label={group.length > 1 ? `${group.length} 个邻近标记，${fmt(anchor.output)}` :
-                `${anchor.label}，定位到 ${fmt(anchor.output)}`}
+                `${labels.get(anchor.id)}，定位到 ${fmt(anchor.output)}`}
               onClick={() => { if (group.length === 1) p.onSeek(anchor.output); else setOpenedMarks(openedMarks === anchor.id ? undefined : anchor.id); }}>
-              <i aria-hidden="true" /><span>{group.length > 1 ? group.length : anchor.label}</span></button>; })}
+              <i aria-hidden="true" /><span>{group.length > 1 ? `×${group.length} ▾` : labels.get(anchor.id)}</span></button>; })}
           </div>
           <div className="timeline__row timeline__clicks">
             <span className="timeline__name">点击</span>
             {clickMarks.map((t,i) => <button type="button" key={i} className="timeline__click" style={{ left:atPct(t) }}
               aria-label={`点击 ${i+1}，定位到 ${fmt(t)}`} onClick={() => p.onSeek(t)} />)}
           </div>
-          {rows.map(({ name, data, active }) => <div key={name} className="timeline__row" aria-disabled={!active}>
+          {rows.map(({ name, data, active }) => <div key={name} className="timeline__row timeline__info-lane" aria-disabled={!active}>
             <span className="timeline__name">{name}</span>
             {data.map((r, k) => {
               const span = clipped(r);
@@ -429,7 +432,7 @@ export function TimelineEditor(p: TimelineProps) {
       </div>
       {openedGroup && <div className="timeline__mark-chooser" role="group" aria-label="邻近标记">
         {openedGroup.map((mark) => <button type="button" key={mark.id}
-          onClick={() => { p.onSeek(mark.output); setOpenedMarks(undefined); }}>{mark.label} · {fmt(mark.output)}</button>)}
+          onClick={() => { p.onSeek(mark.output); setOpenedMarks(undefined); }}>{labels.get(mark.id)} · {fmt(mark.output)}</button>)}
         <button type="button" onClick={() => setOpenedMarks(undefined)}>关闭标记列表</button>
       </div>}
       <details className="timeline__range-sheet" onToggle={(e)=>setRangeOpen(e.currentTarget.open)}>

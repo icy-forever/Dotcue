@@ -8,7 +8,7 @@ import { createConfirmedSaves } from './confirmedSaves';
 import { nextSceneSnapshot } from './editorSnapshots';
 import { createEditorClock, useEditorTime, type EditorClock } from './editorClock';
 import type { ExportOptions, ExportStatus } from '../../shared/export';
-import { BRAND } from '../../shared/brand';
+import { ToolIcon } from './ToolIcon';
 import { BrandLockup } from '../BrandLockup';
 import type { PrivacySettingsKind } from '../../shared/avCapture';
 import { PrivacyLinks } from '../record/RecordingControls';
@@ -188,25 +188,28 @@ export function ProjectPreview({ opened, onHome, nativeGuard, notices, privacy =
       <header className="bench-bar project-preview__top">
         <BrandLockup />
         <div className="project-preview__identity">
-          <div className="bench-label">{BRAND.editorLabel}</div>
+          <button className="studio-home" type="button" title="返回首页" onClick={() => void close()} disabled={closing || locked}>工程</button>
+          <span aria-hidden="true">/</span>
           <h1 title={opened.dir.split(/[\\/]/).filter(Boolean).at(-1)}>{opened.dir.split(/[\\/]/).filter(Boolean).at(-1) ?? '工程预览'}</h1>
+          <div className="studio-save-state" role="status" data-error={Boolean(saveError)} data-pending={savePending || locked}>
+            {saveError
+              ? <button type="button" disabled={locked} onClick={() => void retrySave()}>保存失败，点此重试</button>
+              : savePending || locked ? '保存中…' : '已保存'}
+          </div>
         </div>
         <div className="studio-header-actions">
-          <span className="studio-save-state" data-error={Boolean(saveError)} role="status">
-            {saveError ? '未保存' : savePending || locked ? '保存中…' : '已保存'}
-          </span>
-          <button type="button" onClick={() => step('undo')} disabled={locked || !history.canUndo} title="Ctrl+Z">撤销</button>
-          <button type="button" onClick={() => step('redo')} disabled={locked || !history.canRedo} title="Ctrl+Shift+Z">重做</button>
-          <button type="button" aria-expanded={utility === 'presets'} aria-controls="studio-presets" disabled={locked}
-            onClick={() => setUtility(utility === 'presets' ? undefined : 'presets')}>预设</button>
-          <button type="button" onClick={() => void close()} disabled={closing || locked}>返回首页</button>
+          <button type="button" onClick={() => step('undo')} disabled={locked || !history.canUndo} title="撤销 (Ctrl+Z)">
+            <ToolIcon name="undo" /><span className="project-preview__sr">撤销</span></button>
+          <button type="button" onClick={() => step('redo')} disabled={locked || !history.canRedo} title="重做 (Ctrl+Shift+Z / Ctrl+Y)">
+            <ToolIcon name="redo" /><span className="project-preview__sr">重做</span></button>
+          <button type="button" className="studio-presets" aria-expanded={utility === 'presets'} aria-controls="studio-presets" disabled={locked}
+            onClick={() => setUtility(utility === 'presets' ? undefined : 'presets')}><ToolIcon name="settings" />预设</button>
           <button type="button" className="studio-header-export" aria-expanded={utility === 'export'} aria-controls="studio-export"
             disabled={locked || !scene} onClick={() => setUtility(utility === 'export' ? undefined : 'export')}>导出</button>
         </div>
       </header>
       {(closeError || saveError) && <div className="project-preview__notice project-preview__status">
         <span role="alert">{closeError || saveError}</span>
-        {saveError && <button type="button" onClick={() => void retrySave()} disabled={locked}>重试保存</button>}
       </div>}
       <PrivacyLinks devices={privacy} />
       {notices?.map((notice, i) => <p key={i} role="status" className="project-preview__notice">{notice}</p>)}
@@ -215,7 +218,7 @@ export function ProjectPreview({ opened, onHome, nativeGuard, notices, privacy =
       {locked && <p className="project-preview__notice project-preview__status" role="status">正在确认工程保存，编辑暂不可用。</p>}
       {load.type === 'ready' && scene && <fieldset className="project-preview__interaction" disabled={locked} inert={locked} aria-busy={locked} aria-label="编辑工作台">
         <PreviewSurface project={project} sceneInputs={sceneInputs} source={load.source} scene={scene}
-        sliderRef={slider} locked={locked} readStyle={readStyle} onPointerStyle={editPointer}
+        sliderRef={slider} locked={locked} saved={!savePending && !saveError} readStyle={readStyle} onPointerStyle={editPointer}
         utility={utility} onUtility={setUtility} onEdit={edit}
         onUndo={() => step('undo')} onRedo={() => step('redo')} projectId={opened.projectId} runExport={runExport} />
       </fieldset>}
@@ -228,6 +231,7 @@ interface SurfaceProps {
   readonly sceneInputs: ProjectModel;
   readonly sliderRef: RefObject<NumberEditorHandle | null>;
   readonly locked: boolean;
+  readonly saved: boolean;
   readonly readStyle: () => Style;
   readonly onPointerStyle: (patch: PointerStylePatch) => void;
   readonly onEdit: (next: ProjectModel) => void;
@@ -242,7 +246,7 @@ interface SurfaceProps {
 }
 
 function PreviewSurface({ project, sceneInputs, source, scene, utility, onUtility, onEdit, onUndo, onRedo,
-  projectId, runExport, readStyle, onPointerStyle, sliderRef, locked }: SurfaceProps) {
+  projectId, runExport, readStyle, onPointerStyle, sliderRef, locked, saved }: SurfaceProps) {
   const screen = useRef<HTMLVideoElement>(null);
   const secondary = useRef<HTMLVideoElement>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -278,7 +282,7 @@ function PreviewSurface({ project, sceneInputs, source, scene, utility, onUtilit
   const [error, setError] = useState('');
   const [tool, setTool] = useState<StudioTool>('camera');
   const [panel, setPanel] = useState(() => !window.matchMedia('(max-width: 1080px)').matches);
-  const [panelWidth, setPanelWidth] = useState(276);
+  const [panelWidth, setPanelWidth] = useState(302);
   const [inspector, setInspector] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     if (utility) document.querySelector<HTMLElement>(`#studio-${utility} summary`)?.focus({preventScroll:true});
@@ -533,12 +537,12 @@ function PreviewSurface({ project, sceneInputs, source, scene, utility, onUtilit
       onBackground={chooseBackground} onPlay={toggle} onEdit={onEdit} onUndo={onUndo} onRedo={onRedo} />
     <aside className="project-preview__inspector" id="studio-inspector" aria-label="属性" hidden={!panel}>
       <InspectorGrip size={panelWidth} onSize={setPanelWidth} />
-      <header className="project-preview__inspector-heading">
-        <strong>{tool === 'pointer' ? '指针' : toolTitle(tool)}</strong><button type="button" aria-label="收起属性" onClick={() => setPanel(false)}>收起</button>
-      </header>
+      {tool !== 'pointer' && <header className="project-preview__inspector-heading">
+        <strong>{toolTitle(tool)}</strong><button type="button" aria-label="收起属性" onClick={() => setPanel(false)}>收起</button>
+      </header>}
       <div className="studio-inspector__body">
         <section className="project-preview__live-edit" aria-label="实时指针" hidden={tool !== 'pointer'}>
-          <CursorStudio style={project.style} disabled={locked} editorRef={sliderRef}
+          <CursorStudio onCollapse={() => setPanel(false)} style={project.style} disabled={locked} editorRef={sliderRef}
             onPreview={previewPointer} onCommit={onPointerStyle} />
         </section>
         <div ref={setInspector} />
@@ -552,7 +556,7 @@ function PreviewSurface({ project, sceneInputs, source, scene, utility, onUtilit
     </aside>
     <div className="studio-utilities">
       <div id="studio-export" className="studio-utility" data-active={utility === 'export'}>
-        <ExportPanel duration={total} runExport={runExport} expanded={utility === 'export'} />
+        <ExportPanel projectId={saved ? projectId : undefined} duration={total} runExport={runExport} expanded={utility === 'export'} />
       </div>
       <div id="studio-presets" className="studio-utility" data-active={utility === 'presets'}>
         <PresetPanel project={project} onEdit={onEdit} expanded={utility === 'presets'} />

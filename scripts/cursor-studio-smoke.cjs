@@ -201,17 +201,20 @@ app.on('browser-window-created', (_evt, win) => {
     };
     async function openStudio() {
       const visible = `Boolean(${get(studio)}?.getClientRects().length)`;
-      if (await e(visible)) return;
+      if (await e(visible) && await e(`Boolean(${get(pad)})`)) return;
       const possible = `document.querySelector('button[data-tool="cursor"],button[aria-label="指针"],button[title="指针"]')
         ?? (${byText('指针','.studio-rail button')}) ?? (${byText('指针')})`;
-      if (await e(`Boolean(${possible})`)) await e(`(${possible}).click()`);
+      if (!await e(visible) && await e(`Boolean(${possible})`)) await e(`(${possible}).click()`);
       if (!await e(visible)) {
         const legacy = byText('画面风格与镜头细节','summary');
         await matches(`Boolean(${legacy})`);
         await e(`(${legacy}).parentElement.open=true`);
       }
       await matches(visible);
-      await e(`${get(studio)}.scrollIntoView({block:'nearest'})`);
+      assert.equal(await e(`Boolean(${get(pad)})`),false,'closed trial does not mount a canvas');
+      await click('手感试用', studio+' summary');
+      await matches(`Boolean(${get(pad)})`);
+      await e(`${get(pad)}.scrollIntoView({block:'nearest'})`);
       await matches(`Boolean(${get(pad)}.dataset.trialFrame)`);
     }
     async function open() {
@@ -224,7 +227,7 @@ app.on('browser-window-created', (_evt, win) => {
     }
     async function reopen(p = active) {
       active = p;
-      await click('返回首页'); await open();
+      await click('工程'); await open();
     }
     async function exact(id, val) {
       const node = field(id);

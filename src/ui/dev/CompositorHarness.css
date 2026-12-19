@@ -78,7 +78,7 @@
 
 .ch__row input[type='range'] {
   width: 100%;
-  accent-color: var(--accent);
+  accent-color: var(--control-fill);
 }
 
 .ch__row input[type='color'] {
@@ -140,7 +140,7 @@
 }
 
 .ch__swatch[aria-checked='true'] {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 

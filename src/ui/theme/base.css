@@ -67,3 +67,20 @@ time,
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+
+input:is([type='range'], [type='checkbox']), progress { accent-color: var(--control-fill); }
+progress::-webkit-progress-bar { background: var(--control-track); }
+progress::-webkit-progress-value { background: var(--control-fill); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
