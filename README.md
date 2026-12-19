@@ -1,55 +1,114 @@
-<p align="center"><img src="src/shared/brand-assets/dotcue.svg" width="72" height="72" alt=""></p>
+<p align="center"><img src="src/shared/brand-assets/dotcue.svg" width="72" height="72" alt="Dotcue"></p>
 
 <h1 align="center">Dotcue · 落点</h1>
 
 <p align="center"><strong>先录下操作，再决定观众该看哪里。</strong></p>
 
-<p align="center">An offline screen recorder and editor for Windows. Reframe your recording, restyle the pointer and export to MP4 or GIF.</p>
+<p align="center">Windows 上的离线录屏与剪辑工具：按点击自动运镜，指针平滑又准，录制时随手打标记，导出 MP4 / GIF。</p>
 
-<p align="center"><a href="https://github.com/icy-forever/Dotcue/releases/tag/v0.1.0-beta.1"><strong>下载 Windows x64 预览版</strong></a>　·　<a href="#自己构建">从源码构建</a>　·　<a href="https://github.com/icy-forever/Dotcue/issues">反馈问题</a></p>
+<p align="center">
+  <a href="https://github.com/icy-forever/Dotcue/releases"><img src="https://img.shields.io/github/v/release/icy-forever/Dotcue?include_prereleases&label=release&color=ff6838" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D6" alt="Windows 10 | 11 x64">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-blue" alt="GPL-3.0-only"></a>
+  <img src="https://img.shields.io/badge/100%25-offline-2f3a2c" alt="100% offline">
+</p>
 
-![Dotcue 剪辑台，右侧可试用和修改指针，下方为画面、镜头、标记和点击轨道](docs/workbench.png)
+<p align="center">
+  <a href="https://github.com/icy-forever/Dotcue/releases/download/v0.1.0-beta.1/Dotcue-0.1.0-beta.1-windows-x64-setup.exe"><strong>下载 Windows 安装版</strong></a>　·　<a href="#与同类工具的区别">和同类工具比</a>　·　<a href="docs/ROADMAP.md">路线图</a>　·　<a href="README.en.md">English</a>
+</p>
 
-录一段软件教程时，往往要放大一个按钮、剪掉等待时间，再把指针调到看得清的大小。Dotcue 把这些选择留给剪辑阶段。录制时只需操作软件，遇到想回看的地方，按一次快捷键打个标记。
+<!-- TODO(hero): 用真实工程（含音轨）重截剪辑台；之后用 Dotcue 自己录 6–8 秒前后对比动图 docs/media/hero.gif 替换本图。 -->
+![Dotcue 剪辑台：左侧预览，右侧指针面板，下方为画面、镜头、标记、点击和音频轨道](docs/workbench.png)
 
-## 下载与试用
+录软件教程时，真正耗时间的是后期：推近按钮、剪掉等待、把细小的指针调到看得清。Dotcue 把这些决定都留到剪辑阶段。录制时只管操作，遇到想回看的地方按一下快捷键打标记；停止后，镜头已经按你的点击排好，指针也处理干净了，余下的只是微调。
 
-当前版本为 **v0.1.0-beta.1**，面向 Windows 10 / 11 x64，界面为简体中文。发行包包含运行环境和 FFmpeg，无需安装 Node.js。
+## 为什么是 Dotcue
+
+- **录制时打标记，剪辑时直达。** 按 `Ctrl + Alt + Shift + M` 记下关键时刻，标记会出现在时间轴上，不用回看整段素材找位置。
+- **指针更顺，落点不偏。** 指针轨迹经过零延迟平滑，手抖和折线都被抹平，每次点击仍然精确落在你实际点下的位置。「落点」这个名字就来自这里。
+- **一切都能重来。** 原始画面和输入事件完整保留在工程里，镜头、指针、背景、布局随时可改；「重排自动镜头」不会动你手调过的镜头。
+- **完全离线。** 录制、剪辑、导出都在本机完成，不需要账号；应用内置网络策略，拦截所有对外请求。录制浮窗不会入画，打码工具可以遮住敏感信息。
+
+## 功能一览
+
+| 环节 | 能做什么 |
+| --- | --- |
+| 录制 | 屏幕、窗口或自选区域；麦克风、系统声音、摄像头；暂停与继续；全局快捷键；录制浮窗不入画 |
+| 镜头 | 按点击自动排镜头；手动定焦，可选跟随或固定；多种缓动曲线；运动模糊 |
+| 剪辑 | 修剪、切分、删除片段；分段变速；沿标记、点击和音频波形快速定位；撤销 / 重做；自动保存 |
+| 指针 | 落针、经典箭头、圆点、取景环等外形；尺寸、颜色、平滑度；闲置隐藏；移动倾斜；点击涟漪与音效 |
+| 画面 | 16:9、9:16、1:1、4:3 或原始比例；纯色、渐变、壁纸或自定义背景；摄像头画中画、全屏、分屏布局 |
+| 标注 | 文字、箭头、矩形框；高斯模糊或马赛克打码；按键提示 |
+| 导出 | MP4（720p–2160p，30 / 60 fps），自动启用显卡硬件编码（NVENC / QSV / AMF），不支持时回退到软件编码；GIF（10–25 fps） |
+
+## 下载
+
+当前版本为 **v0.1.0-beta.1**（预览版），支持 Windows 10 / 11 x64，界面为简体中文。安装包已包含运行环境和 FFmpeg。
 
 | 文件 | 用法 |
 | --- | --- |
-| [安装程序 · EXE](https://github.com/icy-forever/Dotcue/releases/download/v0.1.0-beta.1/Dotcue-0.1.0-beta.1-windows-x64-setup.exe) | 按安装向导选择目录，从开始菜单启动 |
-| [免安装版 · ZIP](https://github.com/icy-forever/Dotcue/releases/download/v0.1.0-beta.1/Dotcue-0.1.0-beta.1-windows-x64.zip) | 完整解压，再运行文件夹中的 `Dotcue.exe`。请保留同目录的运行库和资源 |
+| [安装版 · EXE](https://github.com/icy-forever/Dotcue/releases/download/v0.1.0-beta.1/Dotcue-0.1.0-beta.1-windows-x64-setup.exe) | 按向导安装，从开始菜单启动 |
+| [免安装版 · ZIP](https://github.com/icy-forever/Dotcue/releases/download/v0.1.0-beta.1/Dotcue-0.1.0-beta.1-windows-x64.zip) | 完整解压后运行 `Dotcue.exe`，不要单独拿出 exe |
 
-首个预览版没有 Windows 代码签名。可用 PowerShell 的 `Get-FileHash` 将下载文件的 SHA-256 与[发布页](https://github.com/icy-forever/Dotcue/releases/tag/v0.1.0-beta.1)上的 `SHA256SUMS.txt` 对照。
+> [!NOTE]
+> 预览版尚未进行代码签名，首次运行时 Windows SmartScreen 可能提示「已保护你的电脑」，点「更多信息 → 仍要运行」即可。如需核验文件，可用 `Get-FileHash` 对照发布页的 `SHA256SUMS.txt`。
 
-### 第一次录制
+## 快速上手
 
-1. 选择屏幕、窗口或区域，按需开启麦克风、系统声音和摄像头。先录一段不含私人信息的短片。
-2. 点击录制。可拖动浮窗的握柄或时间区域，在重要操作处添加标记。
-3. 停止后进入剪辑台。沿标记回到对应时刻，调整自动生成的缩放，也可以手动定焦、分割和修剪片段。
-4. 在「指针」中试用外形、尺寸、颜色和点击反馈。确认画面后，导出 MP4 或 GIF。
+1. 选择屏幕、窗口或区域，按需开启麦克风、系统声音和摄像头。建议先录一段不含私人信息的短片。
+2. 开始录制。遇到重要操作，按快捷键或点浮窗打标记。
+3. 停止后进入剪辑台：沿标记跳到关键时刻，调整排好的镜头，修剪多余片段。
+4. 在「指针」面板里调外形、大小和点击效果，满意后导出 MP4 或 GIF。
 
 | 默认快捷键 | 操作 |
 | --- | --- |
-| `Ctrl + Shift + R` | 开始或停止录制 |
-| `Ctrl + Shift + P` | 暂停或继续 |
+| `Ctrl + Shift + R` | 开始 / 停止录制 |
+| `Ctrl + Shift + P` | 暂停 / 继续 |
 | `Ctrl + Alt + Shift + M` | 添加标记 |
 
-### 工程与隐私
+## 与同类工具的区别
 
-录制、剪辑和导出在本机完成。新工程默认保存在 Windows「视频」目录下的 `Dotcue\Projects`。项目文件夹可能包含原始画面、音频、摄像头素材、鼠标事件和按需开启的按键信息。**交付成片时只分享导出的文件**，不要在公开 Issue 中附上原始工程或输入日志。
+| | Dotcue | [OpenScreen](https://github.com/getopenscreen/openscreen) | [Cap](https://github.com/CapSoftware/Cap) | Screen Studio | FocuSee |
+| --- | --- | --- | --- | --- | --- |
+| 平台 | Windows | Windows / macOS / Linux | macOS / Windows / Linux | 仅 macOS | Windows / macOS |
+| 开源 | GPL-3.0 | MIT | 主体 AGPL-3.0 | 否 | 否 |
+| 侧重 | 离线、可反复修改的教程录制 | 免费的 Screen Studio 替代品 | 录完即分享的云端链接 | 精致的产品演示 | 商业化的一站式自动剪辑 |
 
-从 FocusCast 迁移时，请复制完整工程目录，再通过「打开工程」选择副本。Dotcue 不会自动搬动原目录。
+**怎么选：** 如果你在 Windows 上录中文教程，希望素材不离开本机、做完还能随时改镜头和指针，适合用 Dotcue。如果需要 macOS / Linux、多语言界面或自动字幕，可以先看 OpenScreen；如果主要想录完立刻发链接，Cap 更合适。
 
-### 预览版已知限制
+## 开放的工程文件夹
 
-- 起播时可能出现短暂的音画偏差。混合缩放多屏、不同采集设备和驱动组合仍需更多实测。
-- 若无法确认系统会排除录制浮窗，Dotcue 会收起浮窗。仍可用主窗口或快捷键结束录制。正式录制前请先回放短片，核实画面、声音和浮窗排除效果。
+Dotcue 的工程就是一个普通文件夹，核心内容是明文，人可以读，脚本和 AI 助手也能接着改：
 
-## 自己构建
+```text
+我的教程/
+├─ project.json     剪辑决定：镜头、剪切、变速、标记、标注、指针与画面样式（明文 JSON）
+├─ events.jsonl     录制时的鼠标与按键事件，一行一条（明文 JSON Lines）
+├─ media/           原始画面、系统声音、麦克风、摄像头素材
+├─ backups/         升级工程格式前自动留存的备份
+└─ thumbnail.png    工程缩略图
+```
 
-Windows x64，建议 Node.js 24 和 npm 11。首次安装依赖和获取 FFmpeg 需要联网。
+- `project.json` 带有格式版本号。旧工程打开时会先备份，再自动升级。
+- 原始素材始终不被改写，所有剪辑决定都只记在 `project.json` 里，随时可以推倒重来。
+- 手动编辑 `project.json` 前，请先在剪辑台中关闭该工程。面向脚本和 AI 助手的命令行工具正在设计中，见[路线图](docs/ROADMAP.md)。
+
+## 工程与隐私
+
+- 新工程默认保存在「视频\Dotcue\Projects」。工程文件夹里有原始画面、音频、摄像头素材、鼠标事件，以及按需开启的按键记录。
+- **对外只分享导出的成片**，不要在公开 Issue 中附上原始工程或输入日志。
+- 从 FocusCast 迁移的方法见[迁移说明](docs/migrating-from-focuscast.md)。
+
+## 已知限制
+
+- 开始播放时可能有短暂的音画不同步；混合 DPI 的多屏环境和不同采集设备的组合还需要更多实测。
+- 如果无法确认系统能把录制浮窗排除在画面外，Dotcue 会收起浮窗，此时仍可用主窗口或快捷键结束录制。正式录制前请先试录回放。
+
+遇到问题请[提交 Issue](https://github.com/icy-forever/Dotcue/issues/new/choose)，想法和用法交流欢迎发到 [Discussions](https://github.com/icy-forever/Dotcue/discussions)。
+
+## 从源码构建
+
+需要 Windows x64、Node.js 24 和 npm 11。首次安装依赖和获取 FFmpeg 时需要联网。
 
 ```sh
 git clone https://github.com/icy-forever/Dotcue.git
@@ -60,13 +119,26 @@ npm run build
 npm start
 ```
 
-运行 `npm test` 执行默认测试。用 `npm run dist:win` 生成安装程序和 ZIP，输出位于 `dist/`。详见[贡献指南](CONTRIBUTING.md)。
+`npm test` 运行测试，`npm run dist:win` 在 `dist/` 下生成安装包和 ZIP。代码结构和提交约定见[贡献指南](CONTRIBUTING.md)。
 
-## 贡献与许可
+## 支持 Dotcue
 
-- [icy-forever](https://github.com/icy-forever) 发起并维护项目，负责产品方向和体验验收。
-- **OpenAI Codex** 作为 AI 编程助手，参与代码实现、Windows 实机验证、回归修复和发布打包。Dot 云端智能体参与工作台、录制与剪辑功能的开发。
+Dotcue 免费、开源，没有付费功能，以后也不会有。如果它帮你省下了后期时间，欢迎自愿赞助，款项主要用于 **Windows 代码签名** 和 **多屏、多设备的实机测试**。
 
-本项目从 [FocusCast 的 Dotcue 整合版](https://github.com/icy-forever/FocusCast/commit/8881ee8a66eb63408b02bde5a373412e24e769b3) 独立发布。历史设计讨论和早期开发记录保留在原仓库。
+- [在爱发电支持 Dotcue](https://afdian.com/a/TODO-AFDIAN-ID)
+- 给仓库点个 Star，或者把 Dotcue 推荐给录教程的朋友，同样是很大的支持。
 
-按 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）发布。第三方组件、许可和源码获取方式见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+<details>
+<summary>微信赞赏</summary>
+<p align="center"><img src="docs/media/wechat-reward.png" width="240" alt="Dotcue 微信赞赏码"></p>
+</details>
+
+赞助完全自愿，不解锁任何功能，也不影响 Issue 处理的先后。应用内不会出现任何赞助提示或联网请求。
+
+## 致谢与许可
+
+由 [icy-forever](https://github.com/icy-forever) 发起并维护，负责产品方向和体验验收。开发过程中使用了 AI 编程助手（OpenAI Codex、Dot 云端智能体），参与了代码实现、实机验证和发布打包。项目从 [FocusCast](https://github.com/icy-forever/FocusCast) 独立而来，早期的设计讨论保留在原仓库。
+
+以 [GPL-3.0-only](LICENSE) 发布。第三方组件及其许可见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+
+<p align="center"><sub><strong>Every dot deserves its cue.</strong>　点落之处，自有镜头。</sub></p>

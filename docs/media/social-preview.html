@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Dotcue social preview</title>
+<!-- Render: msedge --headless=new --hide-scrollbars --window-size=1280,640 --screenshot=social-preview.png social-preview.html -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(720px 520px at 1060px 560px, rgba(255, 104, 56, .20), transparent 70%),
+      radial-gradient(520px 380px at 120px 40px, rgba(245, 243, 235, .05), transparent 70%),
+      #131412;
+    color: #f5f3eb;
+    font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+  }
+  /* faint dot grid, a nod to the name */
+  body::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(245, 243, 235, .07) 1.2px, transparent 1.4px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.35) 55%, transparent 80%);
+  }
+  .copy { position: absolute; left: 76px; top: 70px; width: 560px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand svg.mark { width: 58px; height: 58px; }
+  .brand .name { font-size: 40px; font-weight: 600; letter-spacing: -.5px; }
+  .brand .cn { font-size: 30px; font-weight: 700; color: #ff6838; margin-left: 2px; }
+  .brand .cn::before { content: "·"; color: #77503d; margin: 0 10px 0 4px; }
+  h1 {
+    margin-top: 58px;
+    font-family: "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+    font-size: 54px; line-height: 1.22; font-weight: 700; letter-spacing: 1px;
+  }
+  h1 em { font-style: normal; color: #ff6838; }
+  .en { margin-top: 18px; font-size: 23px; color: #a19f96; letter-spacing: .2px; }
+  .chips { position: absolute; left: 76px; bottom: 66px; display: flex; gap: 10px; }
+  .chip {
+    padding: 8px 15px; border-radius: 999px; font-size: 17px; color: #c2c2b8;
+    border: 1px solid #343630; background: rgba(27, 28, 25, .85);
+    font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  }
+  .chip b { color: #f5f3eb; font-weight: 600; }
+
+  /* product shot */
+  .shot {
+    position: absolute; left: 676px; top: 92px; width: 700px; height: 438px;
+    border-radius: 14px; overflow: hidden;
+    border: 1px solid #55564d;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4);
+    transform: perspective(1400px) rotateY(-9deg) rotateX(2deg);
+    transform-origin: left center;
+  }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; filter: saturate(.9) brightness(.92); }
+  /* focus frame: what the auto camera will zoom into */
+  .focus {
+    position: absolute; left: 132px; top: 100px; width: 250px; height: 132px;
+    border: 2.5px solid #ff6838; border-radius: 10px;
+    box-shadow: 0 0 0 9999px rgba(10, 11, 10, .42), 0 0 32px rgba(255, 104, 56, .35);
+  }
+  .focus .tag {
+    position: absolute; top: -34px; left: -2px; padding: 4px 10px; border-radius: 6px;
+    background: #ff6838; color: #24140d; font-size: 15px; font-weight: 700;
+    font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  }
+  /* cursor landing on its exact point */
+  .ripple { position: absolute; left: 318px; top: 190px; width: 0; height: 0; }
+  .ripple i {
+    position: absolute; border-radius: 50%; border: 2px solid #ff6838;
+    transform: translate(-50%, -50%);
+  }
+  .ripple i:nth-child(1) { width: 22px; height: 22px; background: rgba(255,104,56,.35); }
+  .ripple i:nth-child(2) { width: 50px; height: 50px; opacity: .55; }
+  .ripple i:nth-child(3) { width: 84px; height: 84px; opacity: .22; }
+  .cursor { position: absolute; left: 315px; top: 187px; width: 62px; height: 62px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+  /* smoothed path trailing into the click */
+  .trail { position: absolute; left: 0; top: 0; width: 700px; height: 438px; pointer-events: none; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ff6838" d="M32 2A30 30 0 0 1 61.94 34L30.9 23.15Q27.45 21.95 28.57 25.45L39.88 60.94A30 30 0 1 1 32 2Z"/><path fill="#ff6838" d="M38.3 32q-.7-.3-.5.5l7.1 22.2 2.4-7.3 7.3 9.2 4.6-3.8-7.4-9.1 9.4-2.2Z"/></svg>
+      <span class="name">Dotcue</span><span class="cn">落点</span>
+    </div>
+    <h1>先录下操作，<br>再决定观众<em>该看哪里</em>。</h1>
+    <p class="en">Record raw. Cue the camera later.</p>
+  </div>
+
+  <div class="chips">
+    <span class="chip"><b>Windows</b> 10 / 11</span>
+    <span class="chip">完全离线</span>
+    <span class="chip">自动镜头</span>
+    <span class="chip">指针落点</span>
+    <span class="chip">GPL-3.0</span>
+  </div>
+
+  <div class="shot">
+    <img src="../workbench.png" alt="">
+    <div class="focus"><span class="tag">1.6×</span></div>
+    <svg class="trail" viewBox="0 0 700 438" aria-hidden="true">
+      <path d="M640 400 C 560 380, 470 330, 420 280 S 340 210, 318 190" fill="none" stroke="#ff6838" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9" opacity=".85"/>
+    </svg>
+    <div class="ripple"><i></i><i></i><i></i></div>
+    <svg class="cursor" viewBox="37 31 24 26" aria-hidden="true"><path fill="#f5f3eb" stroke="#131412" stroke-width=".9" stroke-linejoin="round" d="M38.3 32q-.7-.3-.5.5l7.1 22.2 2.4-7.3 7.3 9.2 4.6-3.8-7.4-9.1 9.4-2.2Z"/></svg>
+  </div>
+</body>
+</html>
