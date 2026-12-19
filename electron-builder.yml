@@ -1,0 +1,40 @@
+appId: io.github.icy-forever.dotcue
+productName: Dotcue
+electronDist: node_modules/electron/dist
+npmRebuild: false
+asar: true
+asarUnpack:
+  - node_modules/@koromix/koffi-win32-x64/**
+  - node_modules/uiohook-napi/prebuilds/win32-x64/**
+files:
+  - out/main/**/*
+  - out/preload/**/*
+  - out/renderer/**/*
+  - package.json
+  - "!**/*.map"
+  - "!node_modules/koffi/{doc,src,vendor}/**"
+  - "!node_modules/uiohook-napi/{libuiohook,src}/**"
+  - "!node_modules/uiohook-napi/prebuilds/{linux-*,darwin-*,win32-arm64}/**"
+  - "!node_modules/zod/src/**"
+extraResources:
+  - from: resources/ffmpeg
+    to: ffmpeg
+    filter: [ffmpeg.exe, ffprobe.exe, LICENSE.txt, BUILD.json]
+  - from: out/notices
+    to: licenses
+win:
+  icon: src/shared/brand-assets/dotcue.ico
+  target: [nsis, zip]
+  artifactName: "Dotcue-${version}-windows-${arch}.${ext}"
+nsis:
+  artifactName: "Dotcue-${version}-windows-${arch}-setup.${ext}"
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  runAfterFinish: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  differentialPackage: false
+  deleteAppDataOnUninstall: false
+  unicode: true
+  installerLanguages: [zh_CN, en_US]
