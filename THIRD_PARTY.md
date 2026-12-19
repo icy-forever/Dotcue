@@ -4,12 +4,12 @@ Dotcue is distributed under [GPL-3.0-only](LICENSE). The Windows packages includ
 
 ## FFmpeg
 
-Dotcue invokes the unmodified FFmpeg and ffprobe programs as separate processes. Both come from the [Gyan 9.1 essentials Windows build](https://github.com/GyanD/codexffmpeg/releases/tag/9.1), distributed under GPLv3. Copyright the FFmpeg developers and contributors.
+Dotcue invokes the unmodified FFmpeg executable as a separate process. It comes from the [Gyan 9.1 essentials Windows build](https://github.com/GyanD/codexffmpeg/releases/tag/9.1), distributed under GPLv3. Copyright the FFmpeg developers and contributors.
 
 - [Corresponding FFmpeg source at 74e4393595](https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5) and [downloadable source archive](https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/74e4393595cf2b5857f0da925c4e0dd74ea306e5).
 - [Upstream build information and external libraries](https://www.gyan.dev/ffmpeg/builds/#libraries) and [FFmpeg build and library documentation](https://ffmpeg.org/general.html).
 - The pinned binary archive and its SHA-256 are recorded in [scripts/fetch-ffmpeg.mjs](scripts/fetch-ffmpeg.mjs). The release includes the license, upstream archive metadata and actual compiler configuration in `resources/licenses/ffmpeg-build.txt`.
-- To substitute a compatible Windows build, replace both programs under `resources/ffmpeg`. Screen and window recording require the capture filters used by the project.
+- To substitute a compatible Windows build, replace `ffmpeg.exe` under `resources/ffmpeg`. Screen and window recording require the capture filters used by the project.
 
 ## Global input and native bindings
 

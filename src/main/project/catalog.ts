@@ -6,7 +6,7 @@ import { constants as fsConstants } from 'node:fs';
 import { execFile, type ExecFileOptions } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { copyFile, link, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { migrateToCurrent } from '../../domain/migrations';
 import { createDefaultProject } from '../../domain/model';
@@ -19,6 +19,7 @@ import type { HomeProject, InterruptedRecording, ProjectHomeState, RecoverResult
 import type { ProjectOpenResult } from '../../shared/project';
 import { errorCode, writeFileAtomic } from './atomicWrite';
 import { checkProjectRef, isPathInside, projectPaths, resolveProjectRef } from './layout';
+import { parseProgressDuration, parseVideoInfo } from './probe';
 import { nodeProjectFs, type ProjectStore } from './store';
 
 const run = promisify(execFile);
@@ -166,15 +167,18 @@ export function createProjectCatalog(opts: CatalogOptions) {
   }
 
   const mediaProbe = async (ffmpeg: string, name: string): Promise<{ w: number; h: number; duration: number }> => {
-    const probe = join(dirname(ffmpeg), `ffprobe${extname(ffmpeg).toLowerCase() === '.exe' ? '.exe' : ''}`);
-    const { stdout } = await execute(probe, ['-v', 'error', '-protocol_whitelist', 'file,pipe', '-f', 'mp4',
-      '-select_streams', 'v:0', '-show_entries', 'stream=width,height,duration:format=duration', '-of', 'json', name],
-      { windowsHide: true, timeout: 8000, maxBuffer: 256 * 1024 });
-    const data = JSON.parse(String(stdout)) as { streams?: Array<{ width?: number; height?: number; duration?: string }>; format?: { duration?: string } };
-    const v = data.streams?.[0];
-    const d = Number(v?.duration ?? data.format?.duration);
-    if (!v?.width || !v.height || v.width > 16384 || v.height > 16384 || !Number.isFinite(d) || d <= 0) throw new Error('no decodable video');
-    return { w: v.width, h: v.height, duration: d };
+    const input = ['-nostdin', '-protocol_whitelist', 'file,pipe', '-f', 'mp4', '-i', name];
+    const options = { windowsHide: true, timeout: 8000, maxBuffer: 256 * 1024 };
+    const { stderr } = await execute(ffmpeg, ['-hide_banner', ...input], options).catch((e: unknown) => {
+      // The metadata-only invocation normally exits with 1. Never mask a timeout or spawn error.
+      if (e && typeof e === 'object' && 'code' in e && e.code === 1 && 'stderr' in e) return { stderr: e.stderr };
+      throw e;
+    });
+    const { w, h, duration } = parseVideoInfo(String(stderr));
+    if (duration !== undefined) return { w, h, duration };
+    const { stdout } = await execute(ffmpeg, ['-v', 'error', ...input, '-map', '0:v:0', '-c', 'copy',
+      '-f', 'null', '-progress', 'pipe:1', '-'], { ...options, timeout: 10 * 60_000, maxBuffer: 1024 * 1024 });
+    return { w, h, duration: parseProgressDuration(String(stdout)) };
   };
 
   async function concatValidated(dir: string, files: readonly string[], ffmpeg: string, work: string): Promise<string> {

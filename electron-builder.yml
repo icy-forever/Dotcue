@@ -3,6 +3,8 @@ productName: Dotcue
 electronDist: node_modules/electron/dist
 npmRebuild: false
 asar: true
+electronLanguages: [zh-CN, en-US]
+compression: maximum
 asarUnpack:
   - node_modules/@koromix/koffi-win32-x64/**
   - node_modules/uiohook-napi/prebuilds/win32-x64/**
@@ -19,7 +21,7 @@ files:
 extraResources:
   - from: resources/ffmpeg
     to: ffmpeg
-    filter: [ffmpeg.exe, ffprobe.exe, LICENSE.txt, BUILD.json]
+    filter: [ffmpeg.exe, LICENSE.txt, BUILD.json]
   - from: out/notices
     to: licenses
 win:

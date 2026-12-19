@@ -217,8 +217,10 @@ void app.whenReady().then(() => {
   );
 
   // Dev-only audio/webcam probe recording (task 3.5): FOCUSCAST_AV_PROBE=<output folder>.
-  const avProbeDir = app.isPackaged ? undefined : process.env['FOCUSCAST_AV_PROBE'];
-  if (avProbeDir) {
+  const avProbeDir = process.env['FOCUSCAST_AV_PROBE'];
+  if (avProbeDir && app.isPackaged) {
+    console.error('[capture] AV probe is unavailable in packaged builds. Use a development build with ffprobe.');
+  } else if (avProbeDir) {
     void runAvProbe(avCapture, avProbeDir).finally(() => app.quit());
     return;
   }

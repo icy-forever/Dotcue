@@ -73,7 +73,13 @@ it('restores only flags whose source time matches a complete recovered media man
     const catalog = createProjectCatalog({ root, recentFile: path.join(dir, 'recent.json'),
       store: createProjectStore({ root }), ffmpeg: async () => path.join(dir, 'no-runtime-ffmpeg'),
       recordingBusy: () => false, trash: async () => undefined,
-      execute: async () => ({ stdout: JSON.stringify({ streams: [{width:640,height:360,duration:'3'}] }), stderr: '' }) });
+      execute: async (exe, args) => {
+        expect(exe).toBe(path.join(dir, 'no-runtime-ffmpeg'));
+        if (args.includes('-progress')) return { stdout: 'out_time_us=3000000', stderr: '' };
+        throw Object.assign(new Error('No output'), {
+          code: 1, stderr: '  Duration: N/A, start: 0\n  Stream #0:0: Video: h264, yuv420p, 640x360, 30 fps',
+        });
+      } });
     const result = await catalog.recover((await catalog.list()).recover[0]!.id);
     expect(result).toMatchObject({ ok: true, markerNotice: expect.stringContaining('无法'),
       opened: { ok: true, project: { manualMarkers: [marks[0],marks[2]] } } });

@@ -63,6 +63,7 @@ function ffprobe(file: string): Promise<unknown> {
 }
 
 export async function runAvProbe(av: AvCaptureService, outDir: string): Promise<void> {
+  if (app.isPackaged) throw new Error('AV probe requires a development build with ffprobe.');
   // Keeps the app alive while the recorder window opens and closes.
   const keepAlive = new BrowserWindow({ show: false, width: 100, height: 100 });
   try {
